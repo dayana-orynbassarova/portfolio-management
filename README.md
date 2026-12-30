@@ -4,34 +4,46 @@
 
 **Course:** Web Technologies 2 (Back End)  
 **Student:** Dayana Orynbassarova  
-**Group:** SE-2510
+**Group:** SE-2510  
+**Assignment:** Assignment 3 – PostgreSQL Integration
 
 ## 2. Introduction
 
-The Personal Portfolio Management System is a REST API developed using Node.js and Express.js.
+This project is a Personal Portfolio Management System created using Node.js and Express.js.
 
-The purpose of this project is to create an application for managing personal profile information.
+The API is used to manage personal profiles. Users can create, view, update, and delete profiles.
 
-The API allows users to create, view, update, and delete profiles. It also includes data validation and error handling.
+In this assignment, I connected the API to a PostgreSQL database. Now profile information is saved in the database and is not lost when the server restarts.
 
 ## 3. Technologies
 
-The following technologies were used in this project:
+I used the following technologies:
 
-- **Node.js** – used to run JavaScript on the server.
-- **Express.js** – used to create the server and API routes.
-- **JavaScript** – used to write the application code.
-- **Postman** – used to test API requests and responses.
+- **Node.js** – to run the application.
+- **Express.js** – to create the API.
+- **JavaScript** – to write the code.
+- **PostgreSQL** – to store profile information.
+- **pg** – to connect Node.js with PostgreSQL.
+- **dotenv** – to store database settings.
+- **Postman** – to test API requests.
+- **pgAdmin 4** – to manage the database.
 
 ## 4. Project Structure
 
-The project uses the Model-View-Controller (MVC) architecture. The code is divided into separate files to make it easier to understand and manage.
+The project uses MVC architecture. The code is divided into different folders and files.
 
-```text
+```text id="b5jd7w"
 portfolio-management/
+│
+├── config/
+│   └── db.js
 │
 ├── controllers/
 │   └── profileController.js
+│
+├── database/
+│   ├── schema.sql
+│   └── seed.sql
 │
 ├── middleware/
 │   └── validateProfile.js
@@ -43,34 +55,27 @@ portfolio-management/
 │   └── profileRoutes.js
 │
 ├── screenshots/
-│   ├── get-all.png
-│   ├── get-by-id.png
-│   ├── post.png
-│   ├── put.png
-│   ├── delete.png
-│   ├── validation-post.png
-│   ├── validation-put.png
-│   ├── not-found.png
-│   ├── unknown-route.png
-│   └── error-500.png
 │
+├── .env
+├── .gitignore
 ├── app.js
 ├── package.json
 ├── package-lock.json
 └── README.md
 ```
 
-**Main files and their purposes:**
+**Main files:**
 
-- `models/profileModel.js` – stores profile data.
-- `controllers/profileController.js` – contains functions for managing profiles.
-- `routes/profileRoutes.js` – defines the API endpoints.
-- `middleware/validateProfile.js` – checks if all required profile fields are provided.
-- `app.js` – creates the Express application, connects routes, and handles errors.
+- `db.js` – connects the application to PostgreSQL.
+- `profileModel.js` – contains database queries.
+- `profileController.js` – handles API requests.
+- `profileRoutes.js` – contains API routes.
+- `validateProfile.js` – checks profile data.
+- `schema.sql` – creates the profiles table.
+- `seed.sql` – adds three initial profiles.
+- `app.js` – starts the server.
 
 ## 5. Installation and Setup
-
-To run the project locally, follow these steps.
 
 **Step 1.** Clone the repository:
 
@@ -78,146 +83,199 @@ To run the project locally, follow these steps.
 git clone https://github.com/dayana-orynbassarova/portfolio-management.git
 ```
 
-**Step 2.** Open the project directory:
+**Step 2.** Open the project folder:
 
 ```bash
 cd portfolio-management
 ```
 
-**Step 3.** Install the required dependencies:
+**Step 3.** Install dependencies:
 
 ```bash
 npm install
 ```
 
-**Step 4.** Start the server:
+**Step 4.** Create a PostgreSQL database named:
+
+```text
+portfolio_db
+```
+
+**Step 5.** Create a `.env` file in the project folder:
+
+```env
+PGHOST=localhost
+PGPORT=5432
+PGDATABASE=portfolio_db
+PGUSER=postgres
+PGPASSWORD=your_password
+```
+
+Replace `your_password` with your PostgreSQL password.
+
+**Step 6.** Run `schema.sql` and `seed.sql` in pgAdmin Query Tool.
+
+**Step 7.** Start the server:
 
 ```bash
 node app.js
 ```
 
-If the server starts successfully, the following message will appear:
+If everything works correctly, the terminal shows:
 
 ```text
+Connected to database: portfolio_db
 Server is running on port 3000
 ```
 
-The application is available at:
+The API runs at `http://localhost:3000`.
 
-`http://localhost:3000`
+## 6. Database
 
-## 6. API Endpoints
+I created a PostgreSQL database called `portfolio_db` with a table named `profiles`.
 
-The API supports the following operations:
+The table contains these fields:
 
-| HTTP Method | Endpoint | Description |
+| Field | Description |
+|---|---|
+| id | Unique profile ID |
+| name | Person's name |
+| email | Email address |
+| professional_title | Professional title |
+| bio | Short biography |
+| created_at | Date when the profile was created |
+
+The ID and creation date are generated automatically by PostgreSQL.
+
+I also added three initial profiles:
+
+- Louis Lim – Backend Developer
+- Amber Liu – Frontend Developer
+- Jay Park – Data Analyst
+
+## 7. API Endpoints
+
+| Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/profiles` | Get all profiles |
-| GET | `/api/profiles/:id` | Get a profile by ID |
-| POST | `/api/profiles` | Create a new profile |
-| PUT | `/api/profiles/:id` | Update an existing profile |
+| GET | `/api/profiles?title=developer` | Filter profiles by title |
+| GET | `/api/profiles/:id` | Get one profile |
+| POST | `/api/profiles` | Create a profile |
+| PUT | `/api/profiles/:id` | Update a profile |
 | DELETE | `/api/profiles/:id` | Delete a profile |
 
-## 7. Profile Information
+## 8. Validation and Error Handling
 
-Each profile contains the following fields:
+I added validation for profile information.
 
-- **ID** – a unique identifier of the profile.
-- **Name** – the person's name.
-- **Email** – the person's email address.
-- **Professional Title** – the person's professional role or title.
-- **Biography** – a short description about the person.
+The following fields are required:
 
-## 8. Data Validation and Error Handling
+- Name
+- Email
+- Professional title
 
-The application uses middleware to check profile information before creating or updating a profile.
+The bio field is optional.
 
-All four required fields must be provided: name, email, professional title, and biography.
+The API also checks email format and profile IDs.
 
-The application also handles errors and returns the appropriate HTTP status codes.
+These are the main status codes used in the project:
 
 | Status Code | Description |
 |---|---|
-| 200 | The request was successful. |
-| 201 | A new profile was created. |
-| 400 | Required profile information is missing. |
-| 404 | The requested profile or route was not found. |
-| 500 | An unexpected server error occurred. |
+| 200 | Request successful |
+| 201 | Profile created |
+| 204 | Profile deleted |
+| 400 | Invalid or missing data |
+| 404 | Profile or route not found |
+| 409 | Email already exists |
+| 500 | Server error |
 
-## 9. Testing
+## 9. Testing with Postman
 
-The application was tested using Postman. I checked all API requests to make sure they work correctly.
+I tested the API using Postman.
 
 **GET – Get all profiles**
 
-This request shows all profiles.
+I checked if all profiles were returned from the database.
 
 ![GET all profiles](screenshots/get-all.png)
 
+**GET – Filter profiles**
+
+I used the title parameter to find developer profiles.
+
+![GET filter](screenshots/get-filter.png)
+
 **GET – Get profile by ID**
 
-This request shows one profile by its ID.
+I checked if I could get one profile by its ID.
 
-![GET profile by ID](screenshots/get-by-id.png)
+![GET by ID](screenshots/get-by-id.png)
 
-**POST – Create a profile**
+**POST – Create profile**
 
-This request adds a new profile.
+I created a new profile named Jake.
 
-![POST profile](screenshots/post.png)
+The API returned `201 Created`.
 
-**PUT – Update a profile**
+![POST](screenshots/post.png)
 
-This request changes the information of an existing profile.
+**PUT – Update profile**
 
-![PUT profile](screenshots/put.png)
+I changed Jake's professional title to Data Engineer.
 
-**DELETE – Delete a profile**
+The API returned `200 OK`.
 
-This request removes a profile.
+![PUT](screenshots/put.png)
 
-![DELETE profile](screenshots/delete.png)
+**POST – Duplicate email**
 
-**POST – Data validation**
+I tried to create another profile with the same email.
 
-I tested the request without all required fields. The application returned a 400 error.
+The API returned `409 Conflict`.
 
-![POST validation](screenshots/validation-post.png)
+![Duplicate email](screenshots/duplicate-email.png)
 
-**PUT – Data validation**
+**POST – Validation**
 
-I also tested the update request with missing fields. The application returned a 400 error.
+I sent a request without the name field.
 
-![PUT validation](screenshots/validation-put.png)
+The API returned `400 Bad Request`.
 
-**404 – Profile not found**
+![Validation](screenshots/validation-post.png)
 
-I tested a request for a profile that does not exist. The application returned a 404 error.
+**DELETE – Delete profile**
 
-![Profile not found](screenshots/not-found.png)
+I deleted Jake's profile.
 
-**404 – Unknown route**
+The API returned `204 No Content`.
 
-I tested a route that does not exist. The application returned a 404 error.
+![DELETE](screenshots/delete.png)
 
-![Unknown route](screenshots/unknown-route.png)
+**GET – Check deleted profile**
 
-**500 – Internal server error**
+I tried to get Jake's profile again.
 
-I tested the error-handling middleware using a temporary test route. The application returned a 500 error.
+The API returned `404 Not Found`.
 
-![Internal server error](screenshots/error-500.png)
+![Not found](screenshots/not-found.png)
 
-All tests worked as expected.
+## 10. Data Persistence
 
-## 10. Limitations
+I also checked if the data stays in the database after restarting the server.
 
-The profile data is stored in an array in the application. This means that all changes are lost when the server is restarted. A database is not used in this version of the project.
+First, I created a new profile. Then I stopped and started the server again.
+
+After that, I sent a GET request and the profile was still there.
+
+This showed that the data was saved in PostgreSQL correctly.
 
 ## 11. Conclusion
 
-During this project, I learned how to create a REST API using Node.js and Express.js.
+During this assignment, I learned how to connect a Node.js application to a PostgreSQL database.
 
-I practiced working with MVC architecture, CRUD operations, routing, middleware, data validation, and error handling.
+I practiced working with SQL queries, database connections, MVC architecture, and CRUD operations.
 
-This assignment helped me understand how the main parts of a backend application work together.
+I also learned how to use environment variables and handle different API errors.
+
+This assignment helped me understand how a backend application works with a database.

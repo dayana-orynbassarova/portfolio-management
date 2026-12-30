@@ -1,81 +1,122 @@
-const profiles = require("../models/profileModel");
+const profileModel = require("../models/profileModel");
 
-// FGET - Get all profiles
-const getAllProfiles = (req, res) => {
-    res.status(200).json(profiles);
+// Check if ID is a positive integer
+const isValidId = (id) => {
+    return Number.isInteger(Number(id)) && Number(id) > 0;
 };
 
-// GET - Get profile by ID
-const getProfileById = (req, res) => {
-    const id = Number(req.params.id);
+// GET all profiles
+const getAllProfiles = async (req, res, next) => {
+    try {
+        const { title } = req.query;
 
-    const profile = profiles.find(p => p.id === id);
+        const profiles = await profileModel.getAllProfiles(title);
 
-    if (!profile) {
-        return res.status(404).json({
-            message: "Profile not found"
-        });
+        res.status(200).json(profiles);
+    } catch (error) {
+        next(error);
     }
-
-    res.status(200).json(profile);
 };
 
-// POST - Create a new profile
-const createProfile = (req, res) => {
-    const newId = profiles.length > 0
-        ? Math.max(...profiles.map(p => p.id)) + 1
-        : 1;
+// GET profile by ID
+const getProfileById = async (req, res, next) => {
+    try {
+        const id = req.params.id;
 
-    const newProfile = {
-        id: newId,
-        name: req.body.name,
-        email: req.body.email,
-        professionalTitle: req.body.professionalTitle,
-        biography: req.body.biography
-    };
+        if (!isValidId(id)) {
+            return res.status(400).json({
+                message: "Invalid profile ID"
+            });
+        }
 
-    profiles.push(newProfile);
+        const profile = await profileModel.getProfileById(Number(id));
 
-    res.status(201).json(newProfile);
-};
+        if (!profile) {
+            return res.status(404).json({
+                message: "Profile not found"
+            });
+        }
 
-// PUT - Update a profile
-const updateProfile = (req, res) => {
-    const id = Number(req.params.id);
-
-    const profile = profiles.find(p => p.id === id);
-
-    if (!profile) {
-        return res.status(404).json({
-            message: "Profile not found"
-        });
+        res.status(200).json(profile);
+    } catch (error) {
+        next(error);
     }
-
-    profile.name = req.body.name;
-    profile.email = req.body.email;
-    profile.professionalTitle = req.body.professionalTitle;
-    profile.biography = req.body.biography;
-
-    res.status(200).json(profile);
 };
 
-// DELETE - Delete a profile
-const deleteProfile = (req, res) => {
-    const id = Number(req.params.id);
+// POST create profile
+const createProfile = async (req, res, next) => {
+    try {
+        const newProfile = await profileModel.createProfile(req.body);
 
-    const index = profiles.findIndex(p => p.id === id);
+        res.status(201).json(newProfile);
+    } catch (error) {
+        if (error.code === "23505") {
+            return res.status(409).json({
+                message: "Email already exists"
+            });
+        }
 
-    if (index === -1) {
-        return res.status(404).json({
-            message: "Profile not found"
-        });
+        next(error);
     }
+};
 
-    profiles.splice(index, 1);
+// PUT update profile
+const updateProfile = async (req, res, next) => {
+    try {
+        const id = req.params.id;
 
-    res.status(200).json({
-        message: "Profile deleted successfully"
-    });
+        if (!isValidId(id)) {
+            return res.status(400).json({
+                message: "Invalid profile ID"
+            });
+        }
+
+        const updatedProfile = await profileModel.updateProfile(
+            Number(id),
+            req.body
+        );
+
+        if (!updatedProfile) {
+            return res.status(404).json({
+                message: "Profile not found"
+            });
+        }
+
+        res.status(200).json(updatedProfile);
+    } catch (error) {
+        if (error.code === "23505") {
+            return res.status(409).json({
+                message: "Email already exists"
+            });
+        }
+
+        next(error);
+    }
+};
+
+// DELETE profile
+const deleteProfile = async (req, res, next) => {
+    try {
+        const id = req.params.id;
+
+        if (!isValidId(id)) {
+            return res.status(400).json({
+                message: "Invalid profile ID"
+            });
+        }
+
+        const deletedProfile = await profileModel.deleteProfile(Number(id));
+
+        if (!deletedProfile) {
+            return res.status(404).json({
+                message: "Profile not found"
+            });
+        }
+
+        res.status(204).send();
+    } catch (error) {
+        next(error);
+    }
 };
 
 module.exports = {
